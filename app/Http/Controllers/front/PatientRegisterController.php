@@ -4,7 +4,6 @@ namespace App\Http\Controllers\front;
 
 use App\Actions\CreatePatientAction;
 use App\Actions\CreatePatientRegisterAction;
-use App\Action\IsPatientExistAction;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\PatientRegister;
@@ -51,13 +50,9 @@ class PatientRegisterController extends Controller
             return redirect()->route('patient.show', $is_patient_exist->nik);
         }
 
-        //create new patient
-        $actionPatient = new CreatePatientAction();
-        $actionPatient->execute($patientRequest);
-
-        //create new patient register
+        //create new patient register (the patient is created once the slot is confirmed)
         $actionPatientRegister = new CreatePatientRegisterAction();
-        return $actionPatientRegister->execute($patientRegisterRequest, $actionPatient);
+        return $actionPatientRegister->execute($patientRegisterRequest, new CreatePatientAction(), $patientRequest);
     }
 
     /**
