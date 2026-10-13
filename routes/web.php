@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/patient-register');
 
-//Patient
-Route::resource('patient', PatientController::class);
+//Patient (looked up by NIK, never by the sequential id)
+Route::resource('patient', PatientController::class)->scoped(['patient' => 'nik']);
 Route::post('patient', [PatientController::class, 'check'])->name('patient.check');
 Route::get('patient/register/{nik}', [PatientController::class, 'register'])->name('patient.register');
 Route::post('patient/register', [PatientController::class, 'register_store'])->name('patient.register.store');
@@ -34,7 +34,9 @@ Route::get('check-patient-register/{registerNumber}', [PatientRegisterCheckContr
 Route::get('test-result', [TestResultController::class, 'index'])->name('test-result.index');
 Route::post('test-result', [TestResultController::class, 'check'])->name('test-result.check');
 Route::get('test-result/{registerNumber}', [TestResultController::class, 'show'])->name('test-result.show');
-Route::get('test-result/{test_result}/export/', [TestResultController::class, 'export'])->name('test-result.export');
+// The public lab report is reached with the random register number, like the result page,
+// so reports can't be listed by counting ids.
+Route::get('test-result/{registerNumber}/export/', [TestResultController::class, 'export'])->name('test-result.export');
 
 Route::group(['middleware' => ['auth', 'checkRole:admin']], function(){
     Route::prefix('admin')->name('admin.')->group(function(){

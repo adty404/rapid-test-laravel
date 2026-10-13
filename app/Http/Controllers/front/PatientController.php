@@ -96,7 +96,7 @@ class PatientController extends Controller
      */
     public function update(PatientUpdateRequest $request, Patient $patient)
     {
-        $patient->update($request->all());
+        $patient->update($request->validated());
 
         Alert::success('Success', 'Berhasil mengubah data, silakan lanjut mendaftar');
         return redirect()->route('patient.register', $patient->nik);

@@ -50,7 +50,7 @@
             </div>
             <div class="col-lg-8">
                 @include('pages.front.patient.errors.error-edit')
-                <form action="{{ route('patient.update', $patient) }}" method="POST" enctype="multipart/form-data" class="appoinment_form">
+                <form action="{{ route('patient.update', $patient->nik) }}" method="POST" enctype="multipart/form-data" class="appoinment_form">
 
                     @csrf
                     @method('PUT')

@@ -103,7 +103,7 @@
                             <td><b>SURAT HASIL</b></td>
                             <td><b>:</b></td>
                             <td>
-                                <a href="{{ route('test-result.export', $data->testResult) }}" class="btn btn-md btn-info" target="_blank"><b>Cetak</b></a>
+                                <a href="{{ route('test-result.export', $data->register_number) }}" class="btn btn-md btn-info" target="_blank"><b>Cetak</b></a>
                             </td>
                         </tr>
                     </table>

@@ -5,18 +5,22 @@ namespace App\Actions;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use App\Models\PatientRegister;
+use Illuminate\Support\Facades\DB;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class CreatePatientRegisterAction
 {
 
-    public function execute($patientRegisterRequest, $actionPatient)
+    /**
+     * Books a slot for a new patient. The patient is created only after the slot passes the
+     * opening-hours and clash checks, so a rejected booking leaves no patient record behind.
+     */
+    public function execute($patientRegisterRequest, $actionPatient, $patientRequest)
     {
         $patientRegister = new PatientRegister;
         $data_patient_register = $patientRegisterRequest->all();
 
         //define some patient register column
-        $data_patient_register['patient_id'] = $actionPatient->getPatientId();
         $data_patient_register['register_number'] = $this->generateRegisterNumber(strtoupper(Str::random(8)));
         $data_patient_register['status'] = PatientRegister::ACCEPTED;
 
@@ -39,14 +43,18 @@ class CreatePatientRegisterAction
 
         if ($is_date_exist) {
             return view('pages.front.patient-register.index', ['data' => $is_date_exist]);
-            // return redirect()->route('patient-register.index')->with('data', $is_date_exist);
-        } else {
-            //create new patient register
-            $patientRegister = PatientRegister::create($data_patient_register);
-
-            Alert::success('Success', 'Pendaftaran Berhasil');
-            return redirect()->route('patient-register.success', $patientRegister->register_number);
         }
+
+        //create the patient and the booking together
+        $patientRegister = DB::transaction(function () use ($actionPatient, $patientRequest, $data_patient_register) {
+            $actionPatient->execute($patientRequest);
+            $data_patient_register['patient_id'] = $actionPatient->getPatientId();
+
+            return PatientRegister::create($data_patient_register);
+        });
+
+        Alert::success('Success', 'Pendaftaran Berhasil');
+        return redirect()->route('patient-register.success', $patientRegister->register_number);
     }
 
     public function generateRegisterNumber($data)

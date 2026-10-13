@@ -1,12 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
 namespace App\Http\Controllers\front;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\PatientRegister;
-use App\Models\TestResult;
 
 class TestResultController extends Controller
 {
@@ -32,7 +30,7 @@ class TestResultController extends Controller
             if($test_result->testResult()->exists()){
                 return redirect()->route('test-result.show', $request->register_number);
             }
-            return redirect()->route('test-result.index')->with('data', 'Hasil belum tersedia!');;
+            return redirect()->route('test-result.index')->with('data', 'Hasil belum tersedia!');
         }
 
         return redirect()->route('test-result.index')->with('data', 'Nomor Registrasi tidak ditemukan!');
@@ -112,8 +110,15 @@ class TestResultController extends Controller
         //
     }
 
-    public function export(TestResult $test_result)
+    public function export($registerNumber)
     {
+        $patientRegister = PatientRegister::with('testResult')->whereRegisterNumber($registerNumber)->first();
+        $test_result = $patientRegister ? $patientRegister->testResult : null;
+
+        if (!$test_result) {
+            abort(404);
+        }
+
         return view('pages.front.test-result.result', [
             'test_result' => $test_result,
             'file_name' =>  'hasil-lab-'.$test_result->patientRegister->register_number.''

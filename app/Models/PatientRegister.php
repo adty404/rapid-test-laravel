@@ -51,14 +51,16 @@ class PatientRegister extends Model
         }
     }
 
+    /**
+     * The booking that already takes this slot, if any. Two slots clash when each starts
+     * before the other ends, so back-to-back slots (one ends at 08:25, the next starts at
+     * 08:25) are allowed, and rejected bookings don't hold a slot.
+     */
     public function is_date_exist($data_patient_register){
-        $patientRegister = PatientRegister::query();
-        return $patientRegister->where([
-            ['start_date', '<=', $data_patient_register['start_date']],
-            ['end_date', '>=', $data_patient_register['start_date']],
-        ])->orWhere([
-            ['start_date', '<=', $data_patient_register['end_date']],
-            ['end_date', '>=', $data_patient_register['end_date']]
-        ])->first();
+        return PatientRegister::query()
+            ->where('status', '!=', self::REJECTED)
+            ->where('start_date', '<', $data_patient_register['end_date'])
+            ->where('end_date', '>', $data_patient_register['start_date'])
+            ->first();
     }
 }
