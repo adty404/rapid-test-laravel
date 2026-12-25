@@ -37,7 +37,7 @@ class BookingAndResultTest extends TestCase
         ], $overrides));
     }
 
-    private function result(PatientRegister $register): TestResult
+    private function labResult(PatientRegister $register): TestResult
     {
         $result = TestResult::create(['patient_register_id' => $register->id, 'result' => 'Negatif']);
         TestResultDetail::create([
@@ -66,14 +66,14 @@ class BookingAndResultTest extends TestCase
 
     public function test_lab_report_cannot_be_opened_with_a_sequential_id()
     {
-        $result = $this->result($this->booking($this->patient(), '2026-10-14 08:00:00'));
+        $result = $this->labResult($this->booking($this->patient(), '2026-10-14 08:00:00'));
 
         $this->get('/test-result/'.$result->id.'/export')->assertNotFound();
     }
 
     public function test_lab_report_opens_with_the_register_number()
     {
-        $this->result($this->booking($this->patient(), '2026-10-14 08:00:00'));
+        $this->labResult($this->booking($this->patient(), '2026-10-14 08:00:00'));
 
         $this->get('/test-result/P-AAAA1111/export')->assertOk()->assertSee('Budi');
     }
@@ -100,6 +100,16 @@ class BookingAndResultTest extends TestCase
 
         $this->put('/patient/'.$patient->nik, $form)->assertRedirect();
         $this->assertSame('Budi Santoso', $patient->fresh()->name);
+    }
+
+    public function test_booking_check_page_shows_the_schedule_and_qr_code()
+    {
+        $this->booking($this->patient(), '2026-10-14 08:00:00');
+
+        $this->get('/check-patient-register/P-AAAA1111')
+            ->assertOk()
+            ->assertSee('08:00:00 s.d 08:25:00')
+            ->assertSee('data:image/svg+xml;base64,', false);
     }
 
     public function test_overlapping_slot_is_taken_but_back_to_back_slot_is_free()
