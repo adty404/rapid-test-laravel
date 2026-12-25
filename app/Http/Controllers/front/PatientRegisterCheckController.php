@@ -4,6 +4,10 @@ namespace App\Http\Controllers\front;
 
 use App\Http\Controllers\Controller;
 use App\Models\PatientRegister;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Illuminate\Http\Request;
 
 class PatientRegisterCheckController extends Controller
@@ -36,9 +40,13 @@ class PatientRegisterCheckController extends Controller
             return redirect()->route('check-patient-register.index')->with('data', 'Nomor Registrasi tidak ditemukan!');
         }
 
+        $link = route('check-patient-register.show', $patientRegister->register_number);
+        $qrWriter = new Writer(new ImageRenderer(new RendererStyle(300, 0), new SvgImageBackEnd()));
+
         return view('pages.front.check-patient-register.show', [
             'data' => $patientRegister,
-            'link' => route('check-patient-register.show', $patientRegister->register_number),
+            'link' => $link,
+            'qr_code' => $qrWriter->writeString($link),
         ]);
     }
 }

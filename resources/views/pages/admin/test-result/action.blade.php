@@ -2,7 +2,7 @@
 <button href="{{ route('admin.test-result.destroy', ['test_result' => $test_result['id']]) }}" class="btn btn-danger btn-sm" id="delete" style="margin-top: 5px;">Hapus</button>
 <a href="{{ route('admin.test-result.export', ['test_result' => $test_result['id']]) }}" class="btn btn-info btn-sm" style="margin-top: 5px;" target="_blank">Cetak</a>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@8"></script>
+<script src="{{ asset('vendor/sweetalert/sweetalert.all.js') }}"></script>
 <script>
     $('button#delete').on('click', function(e){
         e.preventDefault();
@@ -11,7 +11,7 @@
         Swal.fire({
             title: 'Apakah kamu yakin hapus data ini?',
             text: "Data yang sudah dihapus tidak bisa dikembalikan!",
-            type: 'warning',
+            icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
